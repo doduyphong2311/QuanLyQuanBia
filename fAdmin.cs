@@ -16,6 +16,7 @@ namespace QuanLyQuanBia
     {
         BindingSource foodList = new BindingSource();
         BindingSource accountList = new BindingSource();
+        BindingSource categoryList = new BindingSource();
         public Account loginAccount;
 
         public fAdmin()
@@ -36,14 +37,17 @@ namespace QuanLyQuanBia
         {
             dtgvFood.DataSource = foodList;
             dtgvAccount.DataSource = accountList;
+            dtgvCategory.DataSource = categoryList;
 
             LoadDateTimePickerBill();
             LoadListBillByDate(dtpkFromDate.Value, dtpkToDate.Value);
             LoadListFood();
             LoadAccount();
+            LoadCategory();
             LoadCategoryIntoCombobox(cbFoodCategory);
             AddFoodBinding();
             AddAccountBinding();
+            AddCategoryBinding();
         }
         void LoadDateTimePickerBill()
         {
@@ -66,6 +70,11 @@ namespace QuanLyQuanBia
             accountList.DataSource = AccountDAL.Instance.GetListAccount();
         }
 
+        void LoadCategory()
+        {
+            categoryList.DataSource = CategoryDAL.Instance.GetListCategory();
+        }
+
         void AddFoodBinding()
         {
             txtFoodName.DataBindings.Add(new Binding("Text", dtgvFood.DataSource, "Name", true, DataSourceUpdateMode.Never));
@@ -78,6 +87,12 @@ namespace QuanLyQuanBia
             txtDisplayName.DataBindings.Add(new Binding("Text", dtgvAccount.DataSource, "DisplayName", true, DataSourceUpdateMode.Never));
             nmTypeAccount.DataBindings.Add(new Binding("Value", dtgvAccount.DataSource, "Type", true, DataSourceUpdateMode.Never));
 
+        }
+
+        void AddCategoryBinding()
+        {
+            txtCategoryID.DataBindings.Add(new Binding("Text", dtgvCategory.DataSource, "ID", true, DataSourceUpdateMode.Never));
+            txtCategoryName.DataBindings.Add(new Binding("Text", dtgvCategory.DataSource, "Name", true, DataSourceUpdateMode.Never));
         }
 
         void LoadCategoryIntoCombobox(ComboBox cb)
@@ -192,20 +207,20 @@ namespace QuanLyQuanBia
 
         private void btnAddAccount_Click(object sender, EventArgs e)
         {
-             string userName = txtUserName.Text;
-             string displayName = txtDisplayName.Text;
-             int type = (int)nmTypeAccount.Value;
+            string userName = txtUserName.Text;
+            string displayName = txtDisplayName.Text;
+            int type = (int)nmTypeAccount.Value;
 
-                if (AccountDAL.Instance.InsertAccount(userName, displayName, type))
-                {
-                    MessageBox.Show("Thêm tài khoản thành công");
-                    LoadAccount();
-                }
-                else
-                {
-                    MessageBox.Show("Có lỗi khi thêm tài khoản");
-            }
+            if (AccountDAL.Instance.InsertAccount(userName, displayName, type))
+            {
+                MessageBox.Show("Thêm tài khoản thành công");
                 LoadAccount();
+            }
+            else
+            {
+                MessageBox.Show("Có lỗi khi thêm tài khoản");
+            }
+            LoadAccount();
         }
 
         private void btnDeleteAccount_Click(object sender, EventArgs e)
@@ -233,17 +248,17 @@ namespace QuanLyQuanBia
             string userName = txtUserName.Text;
             string displayName = txtDisplayName.Text;
             int type = (int)nmTypeAccount.Value;
-    
-                if (AccountDAL.Instance.UpdateAccountAdmin(userName, displayName, type))
-                {
-                    MessageBox.Show("Sửa tài khoản thành công");
-                    LoadAccount();
-                }
-                else
-                {
-                    MessageBox.Show("Có lỗi khi sửa tài khoản");
-                }
+
+            if (AccountDAL.Instance.UpdateAccountAdmin(userName, displayName, type))
+            {
+                MessageBox.Show("Sửa tài khoản thành công");
                 LoadAccount();
+            }
+            else
+            {
+                MessageBox.Show("Có lỗi khi sửa tài khoản");
+            }
+            LoadAccount();
         }
 
         private void btnResetPassWord_Click(object sender, EventArgs e)
@@ -257,6 +272,55 @@ namespace QuanLyQuanBia
             {
                 MessageBox.Show("Có lỗi khi đặt lại mật khẩu");
             }
+        }
+
+        private void btnAddCategory_Click(object sender, EventArgs e)
+        {
+                string name = txtCategoryName.Text;
+                if (CategoryDAL.Instance.InsertCategory(name))
+                {
+                    MessageBox.Show("Thêm danh mục thành công");
+                    LoadCategory();
+                }
+                else
+                {
+                    MessageBox.Show("Có lỗi khi thêm danh mục");
+            }
+        }
+
+        private void btnDeleteCategory_Click(object sender, EventArgs e)
+        {
+            int id = Convert.ToInt32(txtCategoryID.Text);
+            if (CategoryDAL.Instance.DeleteCategory(id))
+            {
+                MessageBox.Show("Xóa danh mục thành công");
+                LoadCategory();
+            }
+            else
+            {
+                MessageBox.Show("Có lỗi khi xóa danh mục");
+            }
+        }
+
+        private void btnEditCategory_Click(object sender, EventArgs e)
+        {
+            int id = Convert.ToInt32(txtCategoryID.Text);
+            string name = txtCategoryName.Text;
+            if (CategoryDAL.Instance.UpdateCategory(id, name))
+            {
+                MessageBox.Show("Sửa danh mục thành công");
+                LoadCategory();
+            }
+            else
+            {
+                MessageBox.Show("Có lỗi khi sửa danh mục");
+            }
+            
+        }
+
+        private void btnShowCategory_Click(object sender, EventArgs e)
+        {
+            LoadCategory();
         }
 
         public event EventHandler InsertFood;
